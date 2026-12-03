@@ -25,9 +25,13 @@ Every request goes through three stages:
    - Express apps, each under the paths it serves: passport (`/oauth/*`, `/_oauth/*`), the
      Apps-Engine HTTP API (`/api/apps/private/*`, `/api/apps/public/*`) and UiKit interactions
      (`/api/apps/ui.interaction/*`);
-   - the DDP endpoints' non-websocket answers (see [DDP sessions](ddp-sessions.md)).
+   - the DDP endpoints' non-websocket answers (see [DDP sessions](ddp-sessions.md));
+   - the file handlers, under the path prefix: avatars, uploads, `/file-decrypt/`, `/data-export/`, custom emoji and
+     sounds, `/assets/`, RNNoise, `/i18n/`, `/robots.txt` (also at the root) and the page's injected script and
+     stylesheet. Their answers carry the CORS header and the cache version reset that Meteor's static files give the
+     fallback's. The default file of an asset with none uploaded is handed on to Meteor's static files.
 3. **Meteor's app** gets every request no route answered, untouched. That is still most of the product's pages and
-   files: the client page, `public/`, avatars, uploads, assets, livechat, i18n, SAML, CAS, the OAuth2 server and every
+   files: the client page, `public/`, `/bundle/`, the browser check, livechat, SAML, CAS, the OAuth2 server and every
    other `WebApp.connectHandlers` site. Meteor strips the `ROOT_URL` path prefix and serves its static files before
    those handlers run, as it always did.
 
