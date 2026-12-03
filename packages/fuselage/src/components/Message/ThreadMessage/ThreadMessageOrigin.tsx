@@ -1,6 +1,7 @@
 import type { HTMLAttributes, ReactNode } from 'react';
 
-import { cx } from '../../../helpers/composeClassNames';
+import { cx, cxx } from '../../../helpers/composeClassNames';
+import { Box } from '../../Box';
 
 export type ThreadMessageOriginProps = {
 	children?: ReactNode;
@@ -8,9 +9,17 @@ export type ThreadMessageOriginProps = {
 } & HTMLAttributes<HTMLDivElement>;
 
 const ThreadMessageOrigin = ({ children, system, className, ...props }: ThreadMessageOriginProps) => (
-	<div {...props} className={cx('rcx-message-thread__origin', system && 'rcx-message-thread__origin--system', className)}>
+	<Box
+		className={cx(cxx('rcx-message-thread__origin')({ system: !!system }), className)}
+		{...props}
+		is='div'
+		flexDirection='row'
+		alignItems='center'
+		flexShrink={1}
+		minWidth={0}
+	>
 		{children}
-	</div>
+	</Box>
 );
 
 export default ThreadMessageOrigin;

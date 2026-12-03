@@ -1,10 +1,14 @@
+import { Box } from '../../Box';
+
 export type MessageReactionCounterProps = {
 	counter: number;
 	className?: string;
 };
 
 const MessageReactionCounter = ({ counter, className }: MessageReactionCounterProps) => (
-	<div className={['rcx-message-reactions__counter', className].filter(Boolean).join(' ')}>{counter}</div>
+	<Box className={['rcx-message-reactions__counter', className].filter(Boolean).join(' ')} is='span' fontScale='micro' color='secondary-info'>
+		{counter}
+	</Box>
 );
 
 export default MessageReactionCounter;
