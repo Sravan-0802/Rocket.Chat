@@ -1,12 +1,12 @@
 import { Box, Button, ButtonGroup, Field, FieldError, FieldLabel, FieldRow, IconButton, TextInput, Stack } from '@rocket.chat/fuselage';
 import { useStableCallback } from '@rocket.chat/fuselage-hooks';
 import { ContextualbarFooter, ContextualbarScrollableContent } from '@rocket.chat/ui-client';
-import { useEndpoint } from '@rocket.chat/ui-contexts';
+import { useEndpoint, useRouter } from '@rocket.chat/ui-contexts';
 import { useCallback, useId, useMemo, Fragment, useState } from 'react';
 import { useFieldArray, useFormContext, useFormState, useWatch } from 'react-hook-form';
 import { Trans, useTranslation } from 'react-i18next';
 
-import { useViewRoomsAction } from '../hooks/useViewRoomsAction';
+import { useViewRoomsAction, viewRoomsRoute } from '../hooks/useViewRoomsAction';
 
 export type AttributesFormFormData = {
 	name: string;
@@ -58,6 +58,7 @@ const AttributesForm = ({ onSave, onCancel, description }: AttributesFormProps) 
 
 	const [showDisclaimer, setShowDisclaimer] = useState<number[]>([]);
 	const viewRoomsAction = useViewRoomsAction();
+	const router = useRouter();
 
 	const removeLockedAttribute = useStableCallback(async (index: number) => {
 		const isInUse = await isAttributeUsed();
@@ -152,15 +153,18 @@ const AttributesForm = ({ onSave, onCancel, description }: AttributesFormProps) 
 												i18nKey='ABAC_Cannot_delete_attribute_value_in_use'
 												components={{
 													1: (
-														<Box
-															is='a'
+														<a
+															href={router.buildRoutePath(viewRoomsRoute(getValues('name')))}
 															onClick={(e) => {
+																if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) {
+																	return;
+																}
 																e.preventDefault();
 																viewRoomsAction(getValues('name'));
 															}}
 														>
 															{t('ABAC_View_rooms')}
-														</Box>
+														</a>
 													),
 												}}
 											/>
