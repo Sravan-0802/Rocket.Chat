@@ -5,6 +5,7 @@ import { License } from './licenseImp';
 jest.mock('./licenseImp', () => ({
 	License: {
 		hasValidLicense: jest.fn().mockReturnValue(false),
+		hasModule: jest.fn().mockReturnValue(false),
 	},
 }));
 
@@ -79,9 +80,22 @@ describe('AirGappedRestriction', () => {
 			});
 			expect(AirGappedRestriction.restricted).toBe(true);
 		});
-		it('should notify remaining days = -1 when has valid license', () => {
+		it('should notify remaining days = 0 (apply restriction) when has a valid license without the air-gapped module and no stats token', async () => {
 			const handler = jest.fn();
 			(License.hasValidLicense as jest.Mock).mockReturnValueOnce(true);
+
+			AirGappedRestriction.on('remainingDays', handler);
+			await AirGappedRestriction.computeRestriction();
+
+			expect(handler).toHaveBeenCalledTimes(1);
+			expect(handler).toHaveBeenCalledWith({
+				days: 0,
+			});
+			expect(AirGappedRestriction.restricted).toBe(true);
+		});
+		it('should notify remaining days = -1 when has the air-gapped module', () => {
+			const handler = jest.fn();
+			(License.hasModule as jest.Mock).mockReturnValueOnce(true);
 
 			AirGappedRestriction.on('remainingDays', handler);
 			AirGappedRestriction.computeRestriction();
