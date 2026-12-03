@@ -22,7 +22,6 @@ import type {
 	ClientSession,
 } from 'mongodb';
 
-import { Rooms, Users } from '../proxies';
 import { BaseRaw } from './BaseRaw';
 
 export class SubscriptionsRaw extends BaseRaw<ISubscription> implements ISubscriptionsModel {
@@ -359,15 +358,7 @@ export class SubscriptionsRaw extends BaseRaw<ISubscription> implements ISubscri
 			rid: roomId,
 		};
 
-		const deleteResult = await this.deleteMany(query, options);
-
-		if (deleteResult?.deletedCount) {
-			await Rooms.incUsersCountByIds([roomId], -deleteResult.deletedCount, { session: options?.session });
-		}
-
-		await Users.removeRoomByRoomId(roomId, { session: options?.session });
-
-		return deleteResult;
+		return this.deleteMany(query, options);
 	}
 
 	async findConnectedUsersExcept(
@@ -1753,15 +1744,7 @@ export class SubscriptionsRaw extends BaseRaw<ISubscription> implements ISubscri
 		};
 
 		// @ts-expect-error - types not good :(
-		const result = await this.insertOne(subscription);
-
-		await Rooms.incUsersCountById(room._id, 1);
-
-		if (!['d', 'l'].includes(room.t)) {
-			await Users.addRoomByUserId(user._id, room._id);
-		}
-
-		return result;
+		return this.insertOne(subscription);
 	}
 
 	async createWithRoomAndManyUsers(
@@ -1799,17 +1782,7 @@ export class SubscriptionsRaw extends BaseRaw<ISubscription> implements ISubscri
 			'u._id': userId,
 		};
 
-		const roomIds = (await this.findByUserId(userId).toArray()).map((s) => s.rid);
-
-		const result = (await this.deleteMany(query)).deletedCount;
-
-		if (typeof result === 'number' && result > 0) {
-			await Rooms.incUsersCountNotDMsByIds(roomIds, -1);
-		}
-
-		await Users.removeAllRoomsByUserId(userId);
-
-		return result;
+		return (await this.deleteMany(query)).deletedCount;
 	}
 
 	async removeByRoomIdAndUserId(roomId: string, userId: string): Promise<ISubscription | null> {
@@ -1818,15 +1791,7 @@ export class SubscriptionsRaw extends BaseRaw<ISubscription> implements ISubscri
 			'u._id': userId,
 		};
 
-		const doc = await this.findOneAndDelete(query);
-
-		if (doc) {
-			await Rooms.incUsersCountById(roomId, -1);
-		}
-
-		await Users.removeRoomByUserId(userId, roomId);
-
-		return doc;
+		return this.findOneAndDelete(query);
 	}
 
 	removeInvitedByRoomIdAndUserId(roomId: string, userId: string): Promise<ISubscription | null> {
@@ -1840,11 +1805,7 @@ export class SubscriptionsRaw extends BaseRaw<ISubscription> implements ISubscri
 	}
 
 	async removeByRoomIds(rids: string[], options?: { onTrash: (doc: ISubscription) => void }): Promise<DeleteResult> {
-		const result = await this.deleteMany({ rid: { $in: rids } }, options);
-
-		await Users.removeRoomByRoomIds(rids);
-
-		return result;
+		return this.deleteMany({ rid: { $in: rids } }, options);
 	}
 
 	// //////////////////////////////////////////////////////////////////
