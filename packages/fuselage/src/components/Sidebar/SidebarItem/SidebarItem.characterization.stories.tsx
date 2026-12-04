@@ -258,11 +258,12 @@ export const HighlightedAndSelected: Story = {
 		const find = (selector: string) => canvasElement.querySelector(selector) as Element;
 		const weight = (selector: string) => computed(find(selector), 'font-weight');
 
-		// An unread row is highlighted as a whole: its title, subtitle and time share the emphasis
-		for (const part of ['title', 'time', 'description']) {
+		// An unread row emphasizes its title and subtitle; its time keeps the resting weight
+		for (const part of ['title', 'description']) {
 			await expect(weight(`#highlighted-${part}`)).toBe('500');
 			await expect(weight(`#resting-${part}`)).not.toBe('500');
 		}
+		await expect(weight('#highlighted-time')).toBe(weight('#resting-time'));
 		await expect(computed(find('#highlighted-description'), 'color')).not.toBe(computed(find('#resting-description'), 'color'));
 
 		await expect(computed(find('#selected'), 'background-color')).not.toBe(computed(find('#resting'), 'background-color'));
@@ -308,9 +309,13 @@ export const HighlightedParts: Story = {
 		if (isJsdom()) return;
 		const color = (selector: string) => computed(canvasElement.querySelector(selector) as Element, 'color');
 
-		// A highlighted row paints its title, icon, time and description in one emphasized color
+		// A highlighted row paints its title, icon and description in one emphasized color; its time keeps the resting one
 		const emphasis = color('#highlighted-title');
-		for (const selector of ['.highlighted-icon', '#highlighted-time', '#highlighted-description']) {
+		await expect(color('#highlighted-time')).toBe(color('#resting-time'));
+		await expect(computed(canvasElement.querySelector('#highlighted-time') as Element, 'font-weight')).toBe(
+			computed(canvasElement.querySelector('#resting-time') as Element, 'font-weight'),
+		);
+		for (const selector of ['.highlighted-icon', '#highlighted-description']) {
 			await expect(color(selector)).toBe(emphasis);
 		}
 		await expect(computed(canvasElement.querySelector('.highlighted-icon') as Element, 'font-weight')).toBe('500');

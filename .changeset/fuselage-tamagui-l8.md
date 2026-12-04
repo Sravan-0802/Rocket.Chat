@@ -11,7 +11,7 @@ Adds:
 - `ItemDescription` takes `fill`, which lets a description on a row line give up its width before the parts beside it.
 - `ItemGroup` takes `insetBlock`, the space above its first row and below its last.
 
-An `Option` with `variant='primary'` now reads in the `status-font-on-primary` color. Before, the rule named a color the theme did not have, and the option took the color of the text around it (black in every theme). A level-2 `SidebarItem` gets 12px of block padding on a coarse pointer, as other rows do; it kept 8px before.
+An `Option` with `variant='primary'` now reads in the `status-font-on-primary` color. Before, the rule named a color the theme did not have, and the option took the color of the text around it (black in every theme). `SidebarItemTimestamp` keeps its resting color and weight in a highlighted row: an unread room now marks only its title, icon and subtitle, in the room list and the side panel. A level-2 `SidebarItem` gets 12px of block padding on a coarse pointer, as other rows do; it kept 8px before.
 
 ### Breaking for npm consumers
 
